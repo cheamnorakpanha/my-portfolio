@@ -1,22 +1,38 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { portfolioData } from "@/data/portfolio";
+import { flowBox, getLenis, scrollToTarget } from "@/lib/lenis";
+import { motionConfig } from "@/lib/animation-config";
 
 const navItems = portfolioData.navigation.filter((item) => item.id !== "home");
 
 export default function Navbar() {
   const [activeSection, setActiveSection] = useState("home");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const lastY = useRef(0);
 
   useEffect(() => {
+    const { hideAfter, tolerance } = motionConfig.navbar;
+    lastY.current = window.scrollY;
+
     const handleScroll = () => {
+      // Hide on the way down, show on the way up.
+      const y = window.scrollY;
+      const delta = y - lastY.current;
+      if (Math.abs(delta) > tolerance) {
+        setHidden(delta > 0 && y > hideAfter);
+        lastY.current = y;
+      }
+
       let current = "home";
       for (const item of portfolioData.navigation) {
         const el = document.getElementById(item.id);
         if (!el) continue;
-        const rect = el.getBoundingClientRect();
+        // Pinned sections are moved out of place; their spacer keeps the real position.
+        const rect = flowBox(el).getBoundingClientRect();
         if (rect.top <= 120 && rect.bottom >= 120) {
           current = item.id;
           break;
@@ -31,10 +47,13 @@ export default function Navbar() {
 
   useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : "";
+    if (menuOpen) getLenis()?.stop();
+    else getLenis()?.start();
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
     window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = "";
+      getLenis()?.start();
       window.removeEventListener("keydown", onKey);
     };
   }, [menuOpen]);
@@ -42,11 +61,16 @@ export default function Navbar() {
   const go = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     e.preventDefault();
     setMenuOpen(false);
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+    getLenis()?.start();
+    scrollToTarget(`#${id}`);
   };
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 bg-paper text-ink border-b-[3px] border-signal">
+    <header
+      className={`fixed inset-x-0 top-0 z-50 bg-paper text-ink border-b-[3px] border-signal transition-transform duration-300 motion-reduce:transition-none ${
+        hidden && !menuOpen ? "-translate-y-full" : ""
+      }`}
+    >
       <div className="mx-auto flex h-14 sm:h-16 max-w-7xl items-stretch justify-between pl-4 sm:pl-6 lg:pl-8">
         <a
           href="#home"
@@ -103,6 +127,7 @@ export default function Navbar() {
         <nav
           id="mobile-menu"
           aria-label="Mobile"
+          data-lenis-prevent
           className="md:hidden fixed inset-x-0 top-[59px] sm:top-[67px] bottom-0 grid-paper text-ink overflow-y-auto p-4"
         >
           <ul className="space-y-3">

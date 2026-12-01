@@ -1,5 +1,17 @@
 @import "tailwindcss";
 
+/*
+  `hscroll:` applies when the Projects section pins and scrolls sideways: a window big
+  enough to fit a whole card, and motion allowed. KEEP IN SYNC with queries.hscroll in
+  src/lib/animation-config.ts.
+*/
+@custom-variant hscroll {
+  @media (min-width: 1280px) and (min-height: 620px) and (prefers-reduced-motion: no-preference),
+    (min-width: 768px) and (min-height: 760px) and (prefers-reduced-motion: no-preference) {
+    @slot;
+  }
+}
+
 :root {
   color-scheme: dark;
 
@@ -77,6 +89,20 @@ html {
   scroll-padding-top: 4.5rem;
   scrollbar-gutter: stable;
   background-color: var(--background);
+}
+
+/* Lenis drives the scroll itself; native smooth scrolling would fight it. */
+html.lenis {
+  height: auto;
+  scroll-behavior: auto !important;
+  /* Lenis adds this to its own offset (lenis.navOffset in animation-config.ts). */
+  scroll-padding-top: 0;
+}
+html.lenis.lenis-stopped {
+  overflow: clip;
+}
+html.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
 }
 
 body {
@@ -285,8 +311,12 @@ canvas {
 }
 
 /* Hero portrait: chromatic fringe around the cutout, plus a flickering slice. */
-.hero-portrait {
+.hero-portrait-fx {
+  /* Own GPU layer: the drop-shadow is rendered once, then the layer is only moved. */
+  will-change: transform;
   filter: drop-shadow(-7px 0 0 var(--glitch-c)) drop-shadow(7px 0 0 var(--glitch-r));
+}
+.hero-portrait {
   animation: hero-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 .hero-slice {
@@ -299,13 +329,69 @@ canvas {
 .hero-in {
   animation: hero-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
+/*
+  Hero load-in. Delays and durations are set inline from motionConfig.hero.loadIn.
+  Each role line rises out of a mask; the mask stops clipping once the lines have landed.
+*/
+.hero-mask {
+  display: block;
+  animation: hero-unmask 0.01s linear both;
+}
+.hero-line {
+  animation: hero-line 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.hero-pop {
+  animation: hero-pop 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+/* Page-load wipe: an acid panel that lifts off the page. Timed from motionConfig.intro. */
+.intro-wipe {
+  position: fixed;
+  inset: 0;
+  z-index: 8500;
+  pointer-events: none;
+  background: var(--signal);
+  animation: intro-wipe 0.7s cubic-bezier(0.7, 0, 0.2, 1) both;
+}
 .blink {
   animation: blink 1.2s steps(1) infinite;
 }
 
 @keyframes hero-up {
   from {
-    transform: translateY(48px);
+    opacity: 0;
+    transform: translateY(48px) scale(0.96);
+  }
+}
+@keyframes hero-unmask {
+  from {
+    clip-path: inset(0);
+  }
+  to {
+    clip-path: inset(-2rem);
+  }
+}
+@keyframes hero-line {
+  from {
+    transform: translateY(110%);
+  }
+}
+@keyframes hero-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+@keyframes intro-wipe {
+  from {
+    clip-path: inset(0 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
   }
 }
 @keyframes hero-in {
@@ -448,13 +534,15 @@ canvas {
 }
 .ticker-track {
   animation: ticker 30s linear infinite;
+  /* Own GPU layer, so moving the strip never repaints it. */
+  will-change: transform;
 }
 
 @media (max-width: 640px) {
   :root {
     --sh: 3px;
   }
-  .hero-portrait {
+  .hero-portrait-fx {
     filter: drop-shadow(-4px 0 0 var(--glitch-c)) drop-shadow(4px 0 0 var(--glitch-r));
   }
 }
@@ -469,11 +557,23 @@ canvas {
   html {
     scroll-behavior: auto;
   }
-  .ticker-track,
+  /* Reduced motion keeps the load-in as a plain fade. */
   .hero-portrait,
+  .hero-in,
+  .hero-line,
+  .hero-pop {
+    animation-name: fade-in;
+  }
+  .hero-mask,
+  .intro-wipe {
+    animation: none;
+  }
+  .intro-wipe {
+    display: none;
+  }
+  .ticker-track,
   .hero-slice,
   .hero-name,
-  .hero-in,
   .blink,
   .glitch::before,
   .glitch::after,

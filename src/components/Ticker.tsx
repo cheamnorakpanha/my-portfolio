@@ -27,7 +27,7 @@ export default function Ticker() {
 
   return (
     <div className="relative z-10 overflow-hidden bg-signal text-signal-fg border-y-[3px] border-ink py-3">
-      <div className="ticker-track flex w-max">
+      <div data-marquee className="ticker-track flex w-max">
         {run(false)}
         {run(true)}
       </div>

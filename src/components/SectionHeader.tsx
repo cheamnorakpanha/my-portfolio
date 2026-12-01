@@ -12,17 +12,25 @@ interface SectionHeaderProps {
 /**
  * Grunge section opener: a typewritten index tag, a worn oversized headline
  * whose last line sits in a glitching acid block, and an optional taped-on aside.
+ * The tag scrambles into place on enter (scrambleLabels in src/animations/transitions.ts);
+ * screen readers get the plain text.
  */
 export default function SectionHeader({ index, label, title, highlight, aside }: SectionHeaderProps) {
   return (
     <header className="mb-12 sm:mb-16">
       <div className="flex items-stretch brut bg-ink text-paper w-fit -rotate-1">
-        <span className="label px-3 py-2 bg-signal text-signal-fg border-r-[3px] border-ink">[{index}]</span>
-        <span className="label px-3 py-2">{label}</span>
+        <span className="label px-3 py-2 bg-signal text-signal-fg border-r-[3px] border-ink">
+          <span className="sr-only">[{index}]</span>
+          <span aria-hidden="true" data-scramble>{`[${index}]`}</span>
+        </span>
+        <span className="label px-3 py-2">
+          <span className="sr-only">{label}</span>
+          <span aria-hidden="true" data-scramble>{label}</span>
+        </span>
       </div>
 
       <div className="mt-6 sm:mt-8 grid gap-8 lg:grid-cols-12 lg:items-end">
-        <Reveal className="lg:col-span-8">
+        <Reveal from="left" className="lg:col-span-8">
           <h2 className="display text-[clamp(3.25rem,10vw,8rem)] text-ink">
             <span className="block distress rgb-split">{title}</span>
             {highlight && (
@@ -36,7 +44,7 @@ export default function SectionHeader({ index, label, title, highlight, aside }:
           </h2>
         </Reveal>
         {aside && (
-          <Reveal delay={0.08} className="lg:col-span-4">
+          <Reveal from="right" delay={0.08} className="lg:col-span-4">
             <div className="relative">
               <span className="tape -top-3 right-6 rotate-2" aria-hidden="true" />
               <div className="brut bg-card p-5 pt-6 text-base leading-relaxed text-ink brut-shadow">{aside}</div>
