@@ -17,7 +17,7 @@ export default function Experience() {
           highlight="Journey"
           aside={
             <>
-              <p>Cross-platform engineering, academic degrees, and industry credentials.</p>
+              <p>Hands-on engineering, AI and data training, academic degrees, and industry credentials.</p>
               <a href={personal.resumeUrl} download className="brut-btn bg-signal text-signal-fg mt-5">
                 <ArrowDown className="h-4 w-4" strokeWidth={3} />
                 Download CV (PDF)

@@ -60,20 +60,20 @@ export const portfolioData = {
       "CHEAM NORAKPANHA",
       "CHEAM NORAKPANHA",
     ],
-    rolePrimary: "FULL-STACK",
-    roleSecondary: "SOFTWARE",
+    rolePrimary: "DATA ANALYST",
+    roleSecondary: "& AI",
     roleHighlight: "ENGINEER",
-    fullRole: "Full-Stack Software Engineer",
-    subRole: "SYSTEMS & CLOUD ARCHITECT",
-    statusPill: "AVAILABLE FOR ROLES & ARCHITECTURE",
-    bio: "Turning ideas into high-concurrency scalable solutions, cloud architectures, and crafted digital experiences.",
+    fullRole: "Data Analyst & AI Engineer",
+    subRole: "BUILT ON A FULL-STACK FOUNDATION",
+    statusPill: "AVAILABLE FOR DATA & AI ROLES",
+    bio: "Turning raw data into clear insight and local LLMs into working products, from RAG pipelines and dashboards to the full-stack apps that ship them.",
     location: "Phnom Penh, Cambodia",
     email: "cheam.panha168@gmail.com",
-    resumeUrl: "/resume.pdf",
+    resumeUrl: "/CHEAM%20NORAKPANHA_CV.pdf",
     avatarImage: "/norakpanha_no_bg.png",
     socials: {
       github: "https://github.com/cheamnorakpanha",
-      linkedin: "https://linkedin.com/in/cheamnorakpanha",
+      linkedin: "https://www.linkedin.com/in/cheam-norakpanha-80b455379/",
       email: "mailto:cheam.panha168@gmail.com",
     },
   },
@@ -92,30 +92,30 @@ export const portfolioData = {
     heading: "WHO I AM &",
     headingHighlight: "HOW I BUILD",
     description:
-      "Bridging technical engineering with clear communication to architect resilient, scalable systems that solve real problems.",
+      "Bridging data, AI, and clear communication to build analytics and LLM systems that solve real problems.",
     highlights: [
       {
         title: "Dual Degree",
         description: "IT Engineering (RUPP) & Professional Communication (IFL).",
       },
       {
-        title: "Production Focused",
-        description: "Mobile app developer internship & web coordination projects.",
+        title: "1,440 Training Hours",
+        description: "Full-stack basic course, then an AI engineering and data analytics advanced course.",
       },
       {
         title: "Engineering Values",
-        description: "Clean architecture, high concurrency, and sub-100ms API targets.",
+        description: "Clean data, reproducible pipelines, and answers people can act on.",
       },
     ],
     terminal: {
       filename: "norakpanha.config.ts",
       philosophy: "Scalable by design, simple in execution",
       openToWork: true,
-      coreStack: ["React", "Next.js", "Spring Boot", "PostgreSQL"],
+      coreStack: ["Python", "LangChain", "Pandas", "SQL", "Next.js", "Spring Boot"],
     },
     narrative: [
       "I am an IT Engineering graduate from the Royal University of Phnom Penh (RUPP) paired with a degree in Professional Communication from the Institute of Foreign Languages (IFL).",
-      "My engineering mindset focuses on modern reactive frontends, resilient microservices backends in Spring Boot, and robust cloud data architectures with clean, maintainable code.",
+      "My work focuses on local LLM deployment, RAG pipelines, and data analytics, backed by a full-stack foundation in Next.js and Spring Boot.",
     ],
   },
 
@@ -124,7 +124,7 @@ export const portfolioData = {
     heading: "SKILLS &",
     headingHighlight: "PROFICIENCY",
     description:
-      "Quantified proficiency across full-stack architectures, cloud backends, databases, and modern developer toolchains.",
+      "Quantified proficiency across AI engineering, data analytics, full-stack development, and modern developer toolchains.",
     featured: [
       {
         name: "React / Next.js",
@@ -146,6 +146,26 @@ export const portfolioData = {
       },
     ] as FeaturedSkill[],
     categories: [
+      {
+        title: "AI Engineering",
+        skills: [
+          { name: "Python", level: 80 },
+          { name: "Ollama / vLLM", level: 75 },
+          { name: "Hugging Face", level: 72 },
+          { name: "LangChain", level: 75 },
+          { name: "LlamaIndex", level: 70 },
+        ],
+      },
+      {
+        title: "Data Analytics",
+        skills: [
+          { name: "Pandas", level: 78 },
+          { name: "Web Scraping", level: 75 },
+          { name: "BigQuery", level: 70 },
+          { name: "Apache Airflow", level: 68 },
+          { name: "Power BI / Excel", level: 75 },
+        ],
+      },
       {
         title: "Programming",
         skills: [
@@ -279,6 +299,20 @@ export const portfolioData = {
 
   education: [
     {
+      degree: "Advanced Course: AI Engineering & Data Analytics",
+      institution: "Korea Software HRD Center",
+      duration: "Jul 2026 – Dec 2026",
+      details:
+        "630 hours. Core track in local LLM deployment and optimization with Python, Ollama, vLLM, and Hugging Face, plus RAG pipelines in LangChain and LlamaIndex. Data analytics track covering web scraping (BeautifulSoup, Selenium, Scrapling), Pandas, BigQuery and Apache Airflow ELT pipelines, SQL optimization, and reporting in Excel and Power BI.",
+    },
+    {
+      degree: "Basic Course: Full-Stack Development",
+      institution: "Korea Software HRD Center",
+      duration: "Feb 2026 – Jul 2026",
+      details:
+        "810 hours. Java (J2SE, J2EE, Maven, MVC), web development with HTML, CSS, JavaScript, Tailwind CSS, and Next.js, Spring Boot with MyBatis, REST, Spring Security, and JWT, PostgreSQL and data modeling, plus Linux, Docker, GitHub, UI/UX, and AI coding tools.",
+    },
+    {
       degree: "Bachelor of IT Engineering",
       institution: "Royal University of Phnom Penh (RUPP)",
       duration: "2021 – 2025",
@@ -320,9 +354,9 @@ export const portfolioData = {
     heading: "LET'S BUILD SOMETHING",
     headingHighlight: "EXCEPTIONAL",
     description:
-      "Have an architectural challenge, opportunity, or idea you'd like to bring to life? Drop a message or connect directly.",
+      "Have a dataset to make sense of, an LLM idea to ship, or a role to fill? Send an email or connect directly.",
     email: "cheam.panha168@gmail.com",
     location: "Phnom Penh, Cambodia",
-    availability: "Available for Roles & Architecture Consulting",
+    availability: "Available for Data & AI Roles",
   },
 } as const;

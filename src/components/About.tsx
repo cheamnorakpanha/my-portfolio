@@ -4,6 +4,8 @@ import Reveal from "./Reveal";
 import { portfolioData } from "@/data/portfolio";
 
 const toolkit = [
+  { title: "AI", items: ["Python", "Ollama", "vLLM", "Hugging Face", "LangChain", "LlamaIndex"] },
+  { title: "Analytics", items: ["Pandas", "BigQuery", "Apache Airflow", "Power BI", "Excel", "Web Scraping"] },
   { title: "Frontend", items: ["React", "Next.js", "TypeScript", "Tailwind CSS"] },
   { title: "Backend", items: ["Spring Boot", "Java", "REST APIs", "Microservices"] },
   { title: "Data", items: ["PostgreSQL", "MySQL", "Redis"] },
@@ -14,7 +16,7 @@ export default function About() {
   const { about, education, projects, experience, certifications } = portfolioData;
 
   const facts = [
-    { value: education.length, label: "Degrees", tone: "bg-signal text-signal-fg" },
+    { value: education.length, label: "Programs", tone: "bg-signal text-signal-fg" },
     { value: projects.length, label: "Projects", tone: "bg-ink text-paper" },
     { value: experience.length, label: "Roles", tone: "bg-card text-ink" },
     { value: certifications.length, label: "Certs", tone: "bg-paper text-ink" },
@@ -36,17 +38,17 @@ export default function About() {
           <Reveal className="lg:col-span-5 brut brut-shadow bg-ink text-paper p-6 sm:p-8 flex flex-col justify-between gap-10">
             <p className="label opacity-70">{"// Thesis"}</p>
             <p className="display text-[2.5rem] xs:text-5xl sm:text-6xl leading-[0.95] [overflow-wrap:anywhere]">
-              Full-stack engineering, grounded in <span className="bg-paper text-signal px-2 box-decoration-clone">clear communication.</span>
+              Data and AI engineering, grounded in<span className="bg-paper text-signal px-2 box-decoration-clone">clear communication.</span>
             </p>
           </Reveal>
 
           {/* Narrative */}
           <Reveal delay={0.06} className="lg:col-span-7 brut brut-shadow bg-card p-6 sm:p-8 space-y-5 text-base sm:text-lg leading-relaxed">
             <p>
-              I specialize in designing and engineering high-throughput microservices, robust relational
-              databases, and modern interactive web experiences. Whether optimizing database latency in
-              PostgreSQL or crafting fluid interfaces in Next.js, my focus remains on performance, clean
-              structure, and end-user delight.
+              I work across data analytics and AI engineering: scraping, cleaning, and exploring data with
+              Python and Pandas, building ELT pipelines and dashboards, and deploying local LLMs and RAG
+              pipelines with Ollama, vLLM, LangChain, and LlamaIndex. A full-stack foundation in Next.js and
+              Spring Boot lets me take that work from notebook to a product people can use.
             </p>
             <p>
               Holding a dual-degree background in{" "}
