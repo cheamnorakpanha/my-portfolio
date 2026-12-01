@@ -1,6 +1,7 @@
 import React from "react";
 import SectionHeader from "./SectionHeader";
 import Reveal from "./Reveal";
+import SectionTone from "./motion/SectionTone";
 import { portfolioData } from "@/data/portfolio";
 
 const toolkit = [
@@ -23,7 +24,8 @@ export default function About() {
   ];
 
   return (
-    <section id="about" className="grid-paper text-ink py-20 sm:py-28 border-b-[3px] border-ink">
+    <section id="about" className="relative isolate grid-paper text-ink py-20 sm:py-28 border-b-[3px] border-ink">
+      <SectionTone tone="about" />
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeader
           index="01"
@@ -35,7 +37,7 @@ export default function About() {
 
         <div className="grid gap-6 lg:grid-cols-12">
           {/* Lead */}
-          <Reveal className="lg:col-span-5 brut brut-shadow bg-ink text-paper p-6 sm:p-8 flex flex-col justify-between gap-10">
+          <Reveal from="left" className="lg:col-span-5 brut brut-shadow bg-ink text-paper p-6 sm:p-8 flex flex-col justify-between gap-10">
             <p className="label opacity-70">{"// Thesis"}</p>
             <p className="display text-[2.5rem] xs:text-5xl sm:text-6xl leading-[0.95] [overflow-wrap:anywhere]">
               Data and AI engineering, grounded in<span className="bg-paper text-signal px-2 box-decoration-clone">clear communication.</span>
@@ -43,7 +45,7 @@ export default function About() {
           </Reveal>
 
           {/* Narrative */}
-          <Reveal delay={0.06} className="lg:col-span-7 brut brut-shadow bg-card p-6 sm:p-8 space-y-5 text-base sm:text-lg leading-relaxed">
+          <Reveal from="right" delay={0.06} className="lg:col-span-7 brut brut-shadow bg-card p-6 sm:p-8 space-y-5 text-base sm:text-lg leading-relaxed">
             <p>
               I work across data analytics and AI engineering: scraping, cleaning, and exploring data with
               Python and Pandas, building ELT pipelines and dashboards, and deploying local LLMs and RAG
@@ -70,7 +72,9 @@ export default function About() {
               className={`brut brut-shadow p-5 flex flex-col-reverse ${fact.tone}`}
             >
               <dt className="label mt-2">{fact.label}</dt>
-              <dd className="display text-7xl sm:text-8xl">{String(fact.value).padStart(2, "0")}</dd>
+              <dd className="display text-7xl sm:text-8xl" data-count={fact.value}>
+                {String(fact.value).padStart(2, "0")}
+              </dd>
             </Reveal>
           ))}
         </dl>
@@ -78,7 +82,12 @@ export default function About() {
         {/* Principles */}
         <div className="mt-16 grid gap-6 md:grid-cols-3">
           {about.highlights.map((item, idx) => (
-            <Reveal key={item.title} delay={idx * 0.06} className="relative brut brut-shadow bg-card p-6 pt-10">
+            <Reveal
+              key={item.title}
+              from={idx % 2 ? "right" : "left"}
+              delay={idx * 0.08}
+              className="relative brut brut-shadow bg-card p-6 pt-10"
+            >
               <span className="absolute -top-4 left-4 brut bg-signal text-signal-fg display text-2xl px-2 pt-1 rotate-[-4deg]">
                 {String(idx + 1).padStart(2, "0")}
               </span>
@@ -89,7 +98,7 @@ export default function About() {
         </div>
 
         {/* Toolkit table */}
-        <Reveal className="mt-16 brut brut-shadow bg-card">
+        <Reveal from="right" className="mt-16 brut brut-shadow bg-card">
           <div className="flex items-center justify-between bg-ink text-paper px-4 py-3">
             <h3 className="label">Toolkit.exe</h3>
             <span className="label text-glitch-r" aria-hidden="true">■ ■ ■</span>

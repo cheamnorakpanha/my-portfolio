@@ -4,7 +4,9 @@ import React from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import SectionHeader from "./SectionHeader";
 import Reveal from "./Reveal";
+import SectionTone from "./motion/SectionTone";
 import { portfolioData } from "@/data/portfolio";
+import { motionConfig } from "@/lib/animation-config";
 
 function Bar({ level, delay = 0, tall = false }: { level: number; delay?: number; tall?: boolean }) {
   const reduce = useReducedMotion();
@@ -16,7 +18,7 @@ function Bar({ level, delay = 0, tall = false }: { level: number; delay?: number
         initial={reduce ? false : { scaleX: 0 }}
         whileInView={{ scaleX: 1 }}
         viewport={{ once: true }}
-        transition={{ duration: 0.6, delay, ease: [0.3, 0, 0, 1] }}
+        transition={{ duration: motionConfig.skills.barDuration, delay, ease: motionConfig.skills.barEase }}
       />
     </div>
   );
@@ -26,8 +28,9 @@ export default function Skills() {
   const { skills } = portfolioData;
 
   return (
-    <section id="skills" className="bg-paper text-ink py-20 sm:py-28 border-b-[3px] border-ink">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section id="skills" className="relative isolate bg-paper text-ink py-20 sm:py-28 border-b-[3px] border-ink">
+      <SectionTone tone="skills" />
+      <div data-cover-inner className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeader
           index="02"
           label="Skills"
@@ -59,7 +62,12 @@ export default function Skills() {
         {/* Categories */}
         <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {skills.categories.map((category, catIdx) => (
-            <Reveal key={category.title} delay={catIdx * 0.05} className="brut brut-shadow bg-card">
+            <Reveal
+              key={category.title}
+              from={catIdx % 2 ? "right" : "left"}
+              delay={(catIdx % 3) * 0.06}
+              className="brut brut-shadow bg-card"
+            >
               <h3 className="flex items-center justify-between gap-2 bg-signal text-signal-fg px-4 py-3 border-b-[3px] border-ink">
                 <span className="label">{category.title}</span>
                 <span className="label">[{String(catIdx + 1).padStart(2, "0")}]</span>

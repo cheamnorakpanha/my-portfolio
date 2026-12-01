@@ -2,13 +2,15 @@ import React from "react";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import SectionHeader from "./SectionHeader";
 import Reveal from "./Reveal";
+import SectionTone from "./motion/SectionTone";
 import { portfolioData } from "@/data/portfolio";
 
 export default function Experience() {
   const { experience, education, certifications, personal } = portfolioData;
 
   return (
-    <section id="experience" className="bg-paper text-ink py-20 sm:py-28 border-b-[3px] border-ink">
+    <section id="experience" className="relative isolate bg-paper text-ink py-20 sm:py-28 border-b-[3px] border-ink">
+      <SectionTone tone="experience" />
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeader
           index="04"
@@ -29,10 +31,17 @@ export default function Experience() {
         {/* Work log */}
         <Reveal className="brut brut-shadow bg-card">
           <h3 className="label bg-ink text-paper px-4 py-3">Work.log</h3>
-          <ol>
+          <ol data-worklog className="relative overflow-hidden">
+            {/* Timeline line: draws itself down the log as the page scrolls. */}
+            <li
+              data-worklog-line
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 left-0 z-10 w-[3px] origin-top bg-glitch-r lg:left-[calc(25%-3px)]"
+            />
             {experience.map((job) => (
               <li
                 key={job.company + job.position}
+                data-worklog-entry
                 className="grid lg:grid-cols-12 border-t-[3px] border-ink"
               >
                 <div className="lg:col-span-3 bg-signal text-signal-fg p-5 lg:border-r-[3px] border-b-[3px] lg:border-b-0 border-ink">
@@ -62,7 +71,7 @@ export default function Experience() {
           <div className="lg:col-span-7 space-y-6">
             <h3 className="label inline-block bg-ink text-paper px-3 py-2">Education</h3>
             {education.map((edu, idx) => (
-              <Reveal key={edu.degree} delay={idx * 0.05} className="brut brut-shadow bg-card p-5 sm:p-6">
+              <Reveal key={edu.degree} from="left" delay={idx * 0.05} className="brut brut-shadow bg-card p-5 sm:p-6">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <h4 className="display text-2xl sm:text-3xl">{edu.degree}</h4>
                   <span className="label border-2 border-ink px-2 py-1">{edu.duration}</span>
@@ -77,7 +86,7 @@ export default function Experience() {
           <div className="lg:col-span-5 space-y-6">
             <h3 className="label inline-block bg-ink text-paper px-3 py-2">Certifications</h3>
             {certifications.map((cert, idx) => (
-              <Reveal key={cert.title} delay={idx * 0.05}>
+              <Reveal key={cert.title} from="right" delay={idx * 0.05}>
                 <a
                   href={cert.url}
                   target="_blank"

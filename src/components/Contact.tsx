@@ -1,20 +1,36 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ArrowDown, ArrowUpRight, Check, Copy, Mail } from "lucide-react";
 import SectionHeader from "./SectionHeader";
 import Reveal from "./Reveal";
 import { GithubIcon, LinkedinIcon } from "./BrandIcons";
+import SectionTone from "./motion/SectionTone";
 import { portfolioData } from "@/data/portfolio";
+import { gsap } from "@/lib/gsap";
+import { motionConfig } from "@/lib/animation-config";
 
 export default function Contact() {
   const { personal, contact } = portfolioData;
   const [copied, setCopied] = useState(false);
+  const copyLabel = useRef<HTMLSpanElement>(null);
+
+  // "Copied!" pops in. Skipped for reduced motion.
+  const popCopied = () => {
+    const el = copyLabel.current;
+    if (!el || window.matchMedia(motionConfig.queries.reduce).matches) return;
+    gsap.fromTo(
+      el,
+      { scale: 0.6, opacity: 0 },
+      { scale: 1, opacity: 1, duration: motionConfig.contact.copiedDuration, ease: motionConfig.contact.copiedEase },
+    );
+  };
 
   const copyEmail = async () => {
     try {
       await navigator.clipboard.writeText(personal.email);
       setCopied(true);
+      popCopied();
       setTimeout(() => setCopied(false), 2000);
     } catch {
       window.location.href = personal.socials.email;
@@ -52,7 +68,8 @@ export default function Contact() {
   ];
 
   return (
-    <section id="contact" className="grid-paper text-ink py-20 sm:py-28">
+    <section id="contact" className="relative isolate grid-paper text-ink py-20 sm:py-28">
+      <SectionTone tone="contact" />
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeader
           index="05"
@@ -64,7 +81,7 @@ export default function Contact() {
 
         <div className="grid gap-6 lg:grid-cols-12">
           {/* Email slab */}
-          <Reveal className="relative lg:col-span-8 brut brut-shadow bg-signal text-signal-fg p-6 sm:p-8 flex flex-col justify-between gap-10 overflow-hidden">
+          <Reveal from="left" className="relative lg:col-span-8 brut brut-shadow bg-signal text-signal-fg p-6 sm:p-8 flex flex-col justify-between gap-10 overflow-hidden">
             <span
               className="display absolute -right-4 -bottom-10 text-[14rem] sm:text-[18rem] leading-none opacity-10 select-none pointer-events-none"
               aria-hidden="true"
@@ -81,6 +98,7 @@ export default function Contact() {
               <p className="label opacity-70">Write to</p>
               <a
                 href={personal.socials.email}
+                data-contact-email
                 className="display normal-case block mt-2 text-[clamp(1.75rem,5.2vw,3.75rem)] [overflow-wrap:anywhere] hover:underline decoration-[3px] underline-offset-8"
               >
                 {personal.email}
@@ -93,13 +111,15 @@ export default function Contact() {
               </a>
               <button type="button" onClick={copyEmail} className="brut-btn bg-card text-ink">
                 {copied ? <Check className="h-4 w-4" strokeWidth={3} /> : <Copy className="h-4 w-4" strokeWidth={3} />}
-                <span aria-live="polite">{copied ? "Copied!" : "Copy address"}</span>
+                <span ref={copyLabel} aria-live="polite" className="inline-block">
+                  {copied ? "Copied!" : "Copy address"}
+                </span>
               </button>
             </div>
           </Reveal>
 
           {/* Status card */}
-          <Reveal delay={0.06} className="lg:col-span-4 brut brut-shadow bg-card flex flex-col">
+          <Reveal from="right" delay={0.06} className="lg:col-span-4 brut brut-shadow bg-card flex flex-col">
             <div className="flex items-center justify-between bg-ink text-paper px-4 py-3">
               <h3 className="label">Status.log</h3>
               <span className="label flex items-center gap-2 text-signal-fg bg-signal px-2 py-0.5">
@@ -110,11 +130,17 @@ export default function Contact() {
             <p className="display text-4xl sm:text-5xl px-4 pt-6 pb-5">
               Open to <span className="text-signal">work</span>
             </p>
-            <dl className="mt-auto">
+            <dl data-status-log className="mt-auto">
               {facts.map((fact) => (
                 <div key={fact.label} className="border-t-[3px] border-ink px-4 py-3">
                   <dt className="label opacity-70">{fact.label}</dt>
-                  <dd className="mt-1 font-semibold">{fact.value}</dd>
+                  <dd className="mt-1 font-semibold">
+                    {/* Typed in character by character; screen readers get the plain text. */}
+                    <span className="sr-only">{fact.value}</span>
+                    <span aria-hidden="true" data-type>
+                      {fact.value}
+                    </span>
+                  </dd>
                 </div>
               ))}
             </dl>
