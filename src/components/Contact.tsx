@@ -1,15 +1,15 @@
 "use client";
 
-import React, { useState } from "react";
-import { ArrowUpRight, Check, Copy } from "lucide-react";
+import { useState } from "react";
+import { ArrowDown, ArrowUpRight, Check, Copy, Mail } from "lucide-react";
 import SectionHeader from "./SectionHeader";
 import Reveal from "./Reveal";
+import { GithubIcon, LinkedinIcon } from "./BrandIcons";
 import { portfolioData } from "@/data/portfolio";
 
 export default function Contact() {
   const { personal, contact } = portfolioData;
   const [copied, setCopied] = useState(false);
-  const [form, setForm] = useState({ name: "", email: "", message: "" });
 
   const copyEmail = async () => {
     try {
@@ -21,22 +21,34 @@ export default function Contact() {
     }
   };
 
-  const onChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
-
-  // Opens the visitor's mail app with the message pre-filled, so nothing is silently lost.
-  const onSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const subject = `Portfolio inquiry from ${form.name}`;
-    const body = `${form.message}\n\n${form.name}\n${form.email}`;
-    window.location.href = `mailto:${personal.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-  };
-
   const channels = [
-    { label: "LinkedIn", value: "in/cheamnorakpanha", href: personal.socials.linkedin },
-    { label: "GitHub", value: "@cheamnorakpanha", href: personal.socials.github },
-    { label: "Location", value: contact.location },
-    { label: "Status", value: contact.availability },
+    {
+      label: "LinkedIn",
+      value: "in/cheam-norakpanha",
+      href: personal.socials.linkedin,
+      icon: <LinkedinIcon className="h-6 w-6" />,
+      download: false,
+    },
+    {
+      label: "GitHub",
+      value: "@cheamnorakpanha",
+      href: personal.socials.github,
+      icon: <GithubIcon className="h-6 w-6" />,
+      download: false,
+    },
+    {
+      label: "Curriculum Vitae",
+      value: "Download PDF",
+      href: personal.resumeUrl,
+      icon: <ArrowDown className="h-6 w-6" strokeWidth={3} />,
+      download: true,
+    },
+  ];
+
+  const facts = [
+    { label: "Based in", value: contact.location },
+    { label: "Timezone", value: "ICT · UTC+7" },
+    { label: "Open to", value: "Data analyst & AI engineer roles" },
   ];
 
   return (
@@ -50,112 +62,94 @@ export default function Contact() {
           aside={contact.description}
         />
 
-        {/* Email slab */}
-        <Reveal className="brut brut-shadow bg-signal text-signal-fg p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="min-w-0">
-            <p className="label">Write to</p>
-            <a
-              href={personal.socials.email}
-              className="display normal-case block mt-2 text-[clamp(1.75rem,6vw,4.5rem)] [overflow-wrap:anywhere] hover:underline decoration-[3px] underline-offset-8"
+        <div className="grid gap-6 lg:grid-cols-12">
+          {/* Email slab */}
+          <Reveal className="relative lg:col-span-8 brut brut-shadow bg-signal text-signal-fg p-6 sm:p-8 flex flex-col justify-between gap-10 overflow-hidden">
+            <span
+              className="display absolute -right-4 -bottom-10 text-[14rem] sm:text-[18rem] leading-none opacity-10 select-none pointer-events-none"
+              aria-hidden="true"
             >
-              {personal.email}
-            </a>
-          </div>
-          <button type="button" onClick={copyEmail} className="brut-btn bg-card text-ink self-start lg:self-auto shrink-0">
-            {copied ? <Check className="h-4 w-4" strokeWidth={3} /> : <Copy className="h-4 w-4" strokeWidth={3} />}
-            <span aria-live="polite">{copied ? "Copied!" : "Copy email"}</span>
-          </button>
-        </Reveal>
+              @
+            </span>
 
-        <div className="mt-8 grid gap-8 lg:grid-cols-12">
-          {/* Channels */}
-          <Reveal className="lg:col-span-5 brut brut-shadow bg-card self-start w-full">
-            <h3 className="label bg-ink text-paper px-4 py-3">Channels</h3>
-            <dl>
-              {channels.map((c) => (
-                <div key={c.label} className="grid grid-cols-3 border-t-[3px] border-ink">
-                  <dt className="label px-4 py-4 bg-paper border-r-[3px] border-ink">{c.label}</dt>
-                  <dd className="col-span-2 px-4 py-4 font-semibold">
-                    {c.href ? (
-                      <a
-                        href={c.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="underline decoration-2 underline-offset-4 hover:bg-signal hover:text-signal-fg"
-                      >
-                        {c.value}
-                      </a>
-                    ) : (
-                      c.value
-                    )}
-                  </dd>
+            <p className="relative label flex items-center gap-2">
+              <Mail className="h-4 w-4" strokeWidth={2.5} aria-hidden="true" />
+              Fastest way to reach me
+            </p>
+
+            <div className="relative min-w-0">
+              <p className="label opacity-70">Write to</p>
+              <a
+                href={personal.socials.email}
+                className="display normal-case block mt-2 text-[clamp(1.75rem,5.2vw,3.75rem)] [overflow-wrap:anywhere] hover:underline decoration-[3px] underline-offset-8"
+              >
+                {personal.email}
+              </a>
+            </div>
+
+            <div className="relative flex flex-wrap gap-4">
+              <a href={personal.socials.email} className="brut-btn bg-ink text-paper">
+                Send an email <ArrowUpRight className="h-4 w-4" strokeWidth={3} />
+              </a>
+              <button type="button" onClick={copyEmail} className="brut-btn bg-card text-ink">
+                {copied ? <Check className="h-4 w-4" strokeWidth={3} /> : <Copy className="h-4 w-4" strokeWidth={3} />}
+                <span aria-live="polite">{copied ? "Copied!" : "Copy address"}</span>
+              </button>
+            </div>
+          </Reveal>
+
+          {/* Status card */}
+          <Reveal delay={0.06} className="lg:col-span-4 brut brut-shadow bg-card flex flex-col">
+            <div className="flex items-center justify-between bg-ink text-paper px-4 py-3">
+              <h3 className="label">Status.log</h3>
+              <span className="label flex items-center gap-2 text-signal-fg bg-signal px-2 py-0.5">
+                <span className="blink h-2 w-2 bg-signal-fg" aria-hidden="true" />
+                Online
+              </span>
+            </div>
+            <p className="display text-4xl sm:text-5xl px-4 pt-6 pb-5">
+              Open to <span className="text-signal">work</span>
+            </p>
+            <dl className="mt-auto">
+              {facts.map((fact) => (
+                <div key={fact.label} className="border-t-[3px] border-ink px-4 py-3">
+                  <dt className="label opacity-70">{fact.label}</dt>
+                  <dd className="mt-1 font-semibold">{fact.value}</dd>
                 </div>
               ))}
             </dl>
           </Reveal>
-
-          {/* Form */}
-          <Reveal delay={0.06} className="lg:col-span-7 brut brut-shadow bg-card">
-            <h3 className="label bg-ink text-paper px-4 py-3">New_message.txt</h3>
-            <form onSubmit={onSubmit} className="p-5 sm:p-6 space-y-5">
-              <div className="grid gap-5 sm:grid-cols-2">
-                <div>
-                  <label htmlFor="contact-name" className="label block mb-2">
-                    Name
-                  </label>
-                  <input
-                    id="contact-name"
-                    name="name"
-                    type="text"
-                    autoComplete="name"
-                    required
-                    value={form.name}
-                    onChange={onChange}
-                    placeholder="Your name"
-                    className="brut-field"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="contact-email" className="label block mb-2">
-                    Email
-                  </label>
-                  <input
-                    id="contact-email"
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    required
-                    value={form.email}
-                    onChange={onChange}
-                    placeholder="you@company.com"
-                    className="brut-field"
-                  />
-                </div>
-              </div>
-              <div>
-                <label htmlFor="contact-message" className="label block mb-2">
-                  Message
-                </label>
-                <textarea
-                  id="contact-message"
-                  name="message"
-                  required
-                  rows={5}
-                  value={form.message}
-                  onChange={onChange}
-                  placeholder="Tell me about the project or role…"
-                  className="brut-field resize-none"
-                />
-              </div>
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1">
-                <p className="text-sm text-muted-foreground">Opens your email app with the message ready to send.</p>
-                <button type="submit" className="brut-btn bg-signal text-signal-fg !px-7 !py-4">
-                  Send message <ArrowUpRight className="h-4 w-4" strokeWidth={3} />
-                </button>
-              </div>
-            </form>
-          </Reveal>
         </div>
+
+        {/* Channels */}
+        <ul className="mt-6 grid gap-6 sm:grid-cols-3">
+          {channels.map((c, idx) => (
+            <li key={c.label}>
+              <Reveal delay={idx * 0.05} className="h-full">
+                <a
+                  href={c.href}
+                  download={c.download || undefined}
+                  target={c.download ? undefined : "_blank"}
+                  rel={c.download ? undefined : "noopener noreferrer"}
+                  className="group flex h-full flex-col justify-between gap-10 brut brut-shadow brut-lift bg-card p-5 hover:bg-ink hover:text-paper"
+                >
+                  <span className="flex items-start justify-between">
+                    <span className="brut bg-signal text-signal-fg p-2 group-hover:border-paper">{c.icon}</span>
+                    <span className="label opacity-70">[{String(idx + 1).padStart(2, "0")}]</span>
+                  </span>
+                  <span>
+                    <span className="display block text-3xl sm:text-4xl">{c.label}</span>
+                    <span className="label mt-2 flex items-center gap-1.5">
+                      {c.value}
+                      {!c.download && <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={3} aria-hidden="true" />}
+                    </span>
+                  </span>
+                  {!c.download && <span className="sr-only">(opens in new tab)</span>}
+                </a>
+              </Reveal>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

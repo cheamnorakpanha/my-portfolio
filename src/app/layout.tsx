@@ -43,11 +43,15 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: `${personal.name} | ${personal.fullRole}`,
-  description: `Personal portfolio of ${personal.name}, a ${personal.fullRole} specializing in React, Next.js, Spring Boot, and Cloud Applications. Building performant, clean, and scalable web solutions.`,
+  description: `Personal portfolio of ${personal.name}, a ${personal.fullRole} specializing in local LLMs, RAG pipelines, and data analytics, with a full-stack foundation in Next.js and Spring Boot.`,
   keywords: [
     personal.name,
     "Norakpanha",
-    "Software Engineer",
+    "Data Analyst",
+    "AI Engineer",
+    "RAG",
+    "LLM",
+    "Python",
     "Full-Stack Developer",
     "React",
     "Next.js",
@@ -62,7 +66,7 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: personal.socials.github,
     title: `${personal.name} | ${personal.fullRole}`,
-    description: `${personal.fullRole} specializing in React, Next.js, Spring Boot, and Cloud Applications.`,
+    description: `${personal.fullRole} specializing in local LLMs, RAG pipelines, and data analytics.`,
     siteName: `${personal.name} Portfolio`,
   },
 };

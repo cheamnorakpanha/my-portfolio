@@ -57,7 +57,7 @@ export default function Skills() {
         </div>
 
         {/* Categories */}
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {skills.categories.map((category, catIdx) => (
             <Reveal key={category.title} delay={catIdx * 0.05} className="brut brut-shadow bg-card">
               <h3 className="flex items-center justify-between gap-2 bg-signal text-signal-fg px-4 py-3 border-b-[3px] border-ink">

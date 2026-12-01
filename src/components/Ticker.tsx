@@ -2,11 +2,13 @@ import React from "react";
 
 const words = [
   "Available for work",
-  "Full-stack engineer",
-  "Spring Boot",
-  "Next.js",
-  "PostgreSQL",
-  "Cloud systems",
+  "Data analyst",
+  "AI engineer",
+  "Local LLMs",
+  "RAG pipelines",
+  "Python",
+  "Power BI",
+  "Full-stack",
   "Phnom Penh",
 ];
 
