@@ -60,10 +60,14 @@ export default function Hero() {
             className="absolute inset-x-0 top-[36%] lg:top-[37%] -translate-y-1/2 z-0 pointer-events-none select-none"
             aria-hidden="true"
           >
-            <div className="hero-name">
+            {/*
+              The worn-print mask sits on this stationary wrapper, not on the moving strip:
+              masking the strip itself made the GPU redo a very wide mask on every frame.
+            */}
+            <div className="hero-name distress">
               <div
                 data-marquee
-                className="ticker-track flex w-max display distress rgb-split text-ink whitespace-nowrap leading-none text-[34vw] sm:text-[26vw] lg:text-[min(22vw,40svh)]"
+                className="ticker-track flex w-max display rgb-split text-ink whitespace-nowrap leading-none text-[34vw] sm:text-[26vw] lg:text-[min(22vw,40svh)]"
                 style={{ animationDuration: "45s" }}
               >
                 {marqueeRun(false)}
@@ -90,11 +94,16 @@ export default function Hero() {
             </p>
           </div>
 
-          {/* Portrait */}
-          <div className="hero-portrait relative z-10 mx-auto mt-[calc(min(88vw,28rem)*-0.16)] w-[min(88vw,28rem)] aspect-[1070/1470] lg:absolute lg:bottom-0 lg:left-1/2 lg:-translate-x-1/2 lg:mt-0 lg:w-auto lg:h-[118%]"
+          {/*
+            Portrait. The outer box runs the CSS load-in; the inner one carries the chromatic
+            drop-shadow and is what drifts on scroll, so the shadow is rendered once and the
+            finished layer is only moved.
+          */}
+          <div
+            className="hero-portrait relative z-10 mx-auto mt-[calc(min(88vw,28rem)*-0.16)] w-[min(88vw,28rem)] aspect-[1070/1470] lg:absolute lg:bottom-0 lg:left-1/2 lg:-translate-x-1/2 lg:mt-0 lg:w-auto lg:h-[118%]"
             style={{ animationDelay: `${loadIn.portraitDelay}s`, animationDuration: `${loadIn.portraitDuration}s` }}
           >
-            <div data-hero-portrait className="absolute inset-0">
+            <div data-hero-portrait className="hero-portrait-fx absolute inset-0">
               {portrait(false)}
               {portrait(true)}
             </div>

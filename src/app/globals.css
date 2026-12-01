@@ -311,8 +311,12 @@ canvas {
 }
 
 /* Hero portrait: chromatic fringe around the cutout, plus a flickering slice. */
-.hero-portrait {
+.hero-portrait-fx {
+  /* Own GPU layer: the drop-shadow is rendered once, then the layer is only moved. */
+  will-change: transform;
   filter: drop-shadow(-7px 0 0 var(--glitch-c)) drop-shadow(7px 0 0 var(--glitch-r));
+}
+.hero-portrait {
   animation: hero-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 .hero-slice {
@@ -530,13 +534,15 @@ canvas {
 }
 .ticker-track {
   animation: ticker 30s linear infinite;
+  /* Own GPU layer, so moving the strip never repaints it. */
+  will-change: transform;
 }
 
 @media (max-width: 640px) {
   :root {
     --sh: 3px;
   }
-  .hero-portrait {
+  .hero-portrait-fx {
     filter: drop-shadow(-4px 0 0 var(--glitch-c)) drop-shadow(4px 0 0 var(--glitch-r));
   }
 }
