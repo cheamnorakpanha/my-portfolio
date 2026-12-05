@@ -12,8 +12,12 @@ import CustomCursor from "@/components/CustomCursor";
 import SmoothScroll from "@/components/motion/SmoothScroll";
 import MotionRoot from "@/components/motion/MotionRoot";
 import { motionConfig } from "@/lib/animation-config";
+import { getProjectMedia } from "@/lib/project-media";
 
 export default function Home() {
+  // Which project images exist in public/projects/, worked out once at build time.
+  const projectMedia = getProjectMedia();
+
   return (
     <div className="relative min-h-svh bg-background text-foreground antialiased">
       {/* Page-load wipe: CSS only, never blocks the content underneath. */}
@@ -30,12 +34,13 @@ export default function Home() {
       <ScrollControls />
       <Navbar />
 
-      <main className="relative">
+      {/* overflow-x-clip: content waiting to slide in from the side must not widen the page. */}
+      <main className="relative overflow-x-clip">
         <Hero />
         <Ticker />
         <About />
         <Skills />
-        <Projects />
+        <Projects media={projectMedia} />
         <Experience />
         <Contact />
       </main>

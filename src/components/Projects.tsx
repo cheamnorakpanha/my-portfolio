@@ -7,32 +7,58 @@ import { ArrowUpRight } from "lucide-react";
 import { GithubIcon } from "./BrandIcons";
 import SectionHeader from "./SectionHeader";
 import SectionTone from "./motion/SectionTone";
-import { portfolioData } from "@/data/portfolio";
+import ProjectDetails, { AwardBadge } from "./ProjectDetails";
+import { portfolioData, PROJECT_CATEGORIES, type ProjectCategory } from "@/data/portfolio";
+import type { ProjectMedia } from "@/lib/project-media";
 import { motionConfig } from "@/lib/animation-config";
 import { PROJECTS_FILTERED } from "@/animations/projects";
 
 const projects = portfolioData.projects;
-const categories = ["All", "Fullstack", "Frontend", "Backend", "Mobile"] as const;
+
+type Filter = "All" | ProjectCategory;
+
+const pad = (n: number) => String(n).padStart(2, "0");
+
+/** Cover shown until a real one is added at public/projects/<id>/cover.*: the project's name as a poster. */
+function CoverFallback({ title, projectType }: { title: string; projectType: string }) {
+  return (
+    <div className="absolute inset-0 grid-paper flex items-center justify-center p-6 pb-14 hscroll:pb-6" aria-hidden="true">
+      <span className="label absolute left-[10%] top-3 border-2 border-ink bg-paper px-2 py-1">{projectType}</span>
+      <span className="display -rotate-3 text-center text-[clamp(2.25rem,7vw,6.5rem)] text-ink rgb-split">
+        {title.split(" ").map((word) => (
+          <span key={word} className="block">
+            {word}
+          </span>
+        ))}
+      </span>
+    </div>
+  );
+}
 
 /*
   Layout note: classes prefixed `hscroll:` only apply when the section pins and scrolls
   sideways (see the variant in globals.css and src/animations/projects.ts). Everywhere
   else the cards keep their normal stacked grid.
 */
-export default function Projects() {
-  const [category, setCategory] = useState<(typeof categories)[number]>("All");
+export default function Projects({ media }: { media: Record<string, ProjectMedia> }) {
+  const [filter, setFilter] = useState<Filter>("All");
+  const [openId, setOpenId] = useState<string | null>(null);
   const reduce = useReducedMotion();
   const firstRender = useRef(true);
 
-  const counts = useMemo(
-    () =>
-      Object.fromEntries(
-        categories.map((c) => [c, c === "All" ? projects.length : projects.filter((p) => p.category === c).length]),
-      ) as Record<(typeof categories)[number], number>,
-    [],
-  );
+  // Filter tabs and their counts come straight from the project data; empty categories are left out.
+  const filters = useMemo(() => {
+    const tabs: { name: Filter; count: number }[] = [{ name: "All", count: projects.length }];
+    for (const category of PROJECT_CATEGORIES) {
+      const count = projects.filter((p) => p.categories.includes(category)).length;
+      if (count > 0) tabs.push({ name: category, count });
+    }
+    return tabs;
+  }, []);
 
-  const visible = category === "All" ? projects : projects.filter((p) => p.category === category);
+  const visible = filter === "All" ? projects : projects.filter((p) => p.categories.includes(filter));
+  const openIndex = visible.findIndex((p) => p.id === openId);
+  const openProject = openIndex >= 0 ? visible[openIndex] : undefined;
 
   // Once the filter's layout transition has settled, let the scroll animation measure again.
   useEffect(() => {
@@ -45,7 +71,7 @@ export default function Projects() {
       motionConfig.projects.filterSettle * 1000,
     );
     return () => window.clearTimeout(id);
-  }, [category]);
+  }, [filter]);
 
   return (
     <section id="projects" className="relative isolate grid-paper text-ink py-20 sm:py-28 border-b-[3px] border-ink">
@@ -56,7 +82,7 @@ export default function Projects() {
           label="Selected work"
           title="Flagship"
           highlight="Projects"
-          aside="High-performance web platforms, cloud microservices, and mobile applications engineered with scalable architectures."
+          aside="Selected award-winning projects spanning AI engineering, institutional data intelligence, and full-stack software development, built to solve real-world challenges."
         />
       </div>
 
@@ -68,19 +94,18 @@ export default function Projects() {
         {/* Filter */}
         <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
           <div role="group" aria-label="Filter projects by category" className="flex flex-wrap gap-3 mb-10 hscroll:mb-4">
-            {categories.map((c) => {
-              const active = c === category;
+            {filters.map(({ name, count }) => {
+              const active = name === filter;
               return (
                 <button
-                  key={c}
+                  key={name}
                   type="button"
                   aria-pressed={active}
-                  disabled={counts[c] === 0}
-                  onClick={() => setCategory(c)}
-                  className={`brut-btn !px-3 !py-2 disabled:opacity-40 ${active ? "bg-ink text-paper" : "bg-card text-ink"}`}
+                  onClick={() => setFilter(name)}
+                  className={`brut-btn !px-3 !py-2 ${active ? "bg-ink text-paper" : "bg-card text-ink"}`}
                 >
-                  {c}
-                  <span className={`px-1.5 ${active ? "bg-signal text-signal-fg" : "bg-ink text-paper"}`}>{counts[c]}</span>
+                  {name}
+                  <span className={`px-1.5 ${active ? "bg-signal text-signal-fg" : "bg-ink text-paper"}`}>{count}</span>
                 </button>
               );
             })}
@@ -93,90 +118,116 @@ export default function Projects() {
             className="grid gap-8 md:grid-cols-2 hscroll:flex hscroll:h-full hscroll:w-max hscroll:flex-nowrap hscroll:px-[max(2rem,calc((100vw-80rem)/2+2rem))]"
           >
             <AnimatePresence initial={false} mode="popLayout">
-              {visible.map((project, idx) => (
-                <motion.li
-                  key={project.id}
-                  layout={!reduce}
-                  initial={reduce ? false : { opacity: 0, scale: 0.97 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.97 }}
-                  transition={{ duration: 0.2 }}
-                  className="hscroll:h-full hscroll:w-[min(64rem,86vw)] hscroll:shrink-0"
-                >
-                  <article data-project-card className="group h-full flex flex-col brut brut-shadow brut-lift bg-card">
-                    {/* Window bar */}
-                    <div className="flex items-center justify-between bg-ink text-paper px-4 py-2.5">
-                      <span className="label">
-                        <span className="text-glitch-r">#{project.number}</span> / {project.category}
-                      </span>
-                      <span className="flex gap-1.5" aria-hidden="true">
-                        <span className="h-3 w-3 border-2 border-paper" />
-                        <span className="h-3 w-3 border-2 border-paper" />
-                        <span className="h-3 w-3 bg-signal border-2 border-paper" />
-                      </span>
-                    </div>
-
-                    <div className="flex flex-1 flex-col hscroll:grid hscroll:min-h-0 hscroll:grid-cols-2">
-                      <div className="relative aspect-[16/9] border-b-[3px] border-ink overflow-hidden bg-ink hscroll:aspect-auto hscroll:h-full hscroll:border-b-0 hscroll:border-r-[3px]">
-                        {/* Wider than its frame when pinned, so it can drift slower than the card. */}
-                        <div data-project-img className="absolute inset-0 hscroll:inset-x-[-8%]">
-                          <Image
-                            src={project.imageUrl}
-                            alt=""
-                            fill
-                            sizes="(max-width: 768px) 100vw, 620px"
-                            className="object-cover grayscale contrast-125 transition duration-300 group-hover:grayscale-0 group-hover:contrast-100"
-                          />
-                        </div>
-                        <span
-                          className={`absolute bottom-3 right-3 brut bg-signal text-signal-fg label px-2.5 py-1.5 ${
-                            idx % 2 ? "rotate-2" : "-rotate-2"
-                          }`}
-                        >
-                          {project.metrics}
+              {visible.map((project, idx) => {
+                const cover = media[project.id]?.cover;
+                return (
+                  <motion.li
+                    key={project.id}
+                    layout={!reduce}
+                    initial={reduce ? false : { opacity: 0, scale: 0.97 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.97 }}
+                    transition={{ duration: 0.2 }}
+                    className="hscroll:h-full hscroll:w-[min(64rem,86vw)] hscroll:shrink-0"
+                  >
+                    <article data-project-card className="group h-full flex flex-col brut brut-shadow brut-lift bg-card">
+                      {/* Window bar */}
+                      <div className="flex items-center justify-between bg-ink text-paper px-4 py-2.5">
+                        <span className="label">
+                          <span className="text-glitch-r">#{pad(idx + 1)}</span> / {project.categories[0]}
+                        </span>
+                        <span className="flex gap-1.5" aria-hidden="true">
+                          <span className="h-3 w-3 border-2 border-paper" />
+                          <span className="h-3 w-3 border-2 border-paper" />
+                          <span className="h-3 w-3 bg-signal border-2 border-paper" />
                         </span>
                       </div>
 
-                      <div className="flex flex-1 flex-col p-5 sm:p-6 hscroll:p-5">
-                        <p className="label text-signal">{project.subtitle}</p>
-                        <h3 className="display mt-2 text-4xl sm:text-5xl hscroll:text-4xl">{project.title}</h3>
-                        <p className="mt-4 text-sm sm:text-base leading-relaxed text-muted-foreground">
-                          {project.description}
-                        </p>
-
-                        <ul className="mt-5 flex flex-wrap gap-2" aria-label="Technologies">
-                          {project.technologies.map((tech) => (
-                            <li key={tech} className="label border-2 border-ink px-2 py-1 bg-paper">
-                              {tech}
-                            </li>
-                          ))}
-                        </ul>
-
-                        <div className="mt-auto pt-6 grid grid-cols-2 gap-3">
-                          <a
-                            href={project.demoUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="brut-btn bg-signal text-signal-fg"
+                      <div className="flex flex-1 flex-col hscroll:grid hscroll:min-h-0 hscroll:grid-cols-2">
+                        <div className="relative aspect-[16/9] border-b-[3px] border-ink overflow-hidden bg-ink hscroll:aspect-auto hscroll:h-full hscroll:border-b-0 hscroll:border-r-[3px]">
+                          {/* Wider than its frame when pinned, so it can drift slower than the card. */}
+                          <div
+                            data-project-img
+                            className={`absolute inset-0 hscroll:inset-x-[-8%] ${cover?.contain ? "bg-white" : ""}`}
                           >
-                            Live demo <ArrowUpRight className="h-4 w-4" strokeWidth={3} />
-                            <span className="sr-only">for {project.title} (opens in new tab)</span>
-                          </a>
-                          <a
-                            href={project.githubUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="brut-btn bg-card text-ink"
-                          >
-                            <GithubIcon className="h-4 w-4" /> Source
-                            <span className="sr-only">for {project.title} (opens in new tab)</span>
-                          </a>
+                            {cover ? (
+                              <Image
+                                src={cover.src}
+                                alt={cover.alt}
+                                fill
+                                // Pinned, the frame is a tall panel, so a wide cover is scaled up to
+                                // fill its height and is drawn far wider than the frame itself.
+                                sizes="(min-width: 1280px) 1920px, (max-width: 768px) 100vw, 720px"
+                                className={cover.contain ? "object-contain p-[14%]" : "object-cover"}
+                              />
+                            ) : (
+                              <CoverFallback title={project.title} projectType={project.projectType} />
+                            )}
+                          </div>
+                          <AwardBadge
+                            project={project}
+                            className={`absolute bottom-3 right-3 ${idx % 2 ? "rotate-2" : "-rotate-2"}`}
+                          />
+                        </div>
+
+                        <div className="flex flex-1 flex-col p-5 sm:p-6 hscroll:p-5">
+                          <p className="label text-signal">{project.subtitle}</p>
+                          <h3 className="display mt-2 text-4xl sm:text-5xl hscroll:text-4xl">{project.title}</h3>
+                          <p className="mt-4 text-sm sm:text-base hscroll:text-sm leading-relaxed text-muted-foreground">
+                            {project.description}
+                          </p>
+                          <p className="label mt-4">
+                            <span className="opacity-60">My role / </span>
+                            {project.role}
+                          </p>
+
+                          <ul className="mt-4 flex flex-wrap gap-2" aria-label="Technologies">
+                            {project.cardTechnologies.map((tech) => (
+                              <li key={tech} className="label border-2 border-ink px-2 py-1 bg-paper">
+                                {tech}
+                              </li>
+                            ))}
+                          </ul>
+
+                          <div className="mt-auto pt-6 flex flex-wrap gap-3">
+                            <button
+                              type="button"
+                              aria-haspopup="dialog"
+                              onClick={() => setOpenId(project.id)}
+                              className="brut-btn bg-signal text-signal-fg flex-1"
+                            >
+                              Project details <ArrowUpRight className="h-4 w-4" strokeWidth={3} />
+                              <span className="sr-only">for {project.title}</span>
+                            </button>
+                            {project.demoUrl && (
+                              <a
+                                href={project.demoUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="brut-btn bg-card text-ink"
+                              >
+                                Live demo <ArrowUpRight className="h-4 w-4" strokeWidth={3} />
+                                <span className="sr-only">for {project.title} (opens in new tab)</span>
+                              </a>
+                            )}
+                            {project.sourceUrl && (
+                              <a
+                                href={project.sourceUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="brut-btn bg-card text-ink"
+                              >
+                                <GithubIcon className="h-4 w-4" /> Source
+                                <span className="sr-only">for {project.title} (opens in new tab)</span>
+                              </a>
+                            )}
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  </article>
-                </motion.li>
-              ))}
+                    </article>
+                  </motion.li>
+                );
+              })}
             </AnimatePresence>
           </ul>
         </div>
@@ -200,6 +251,16 @@ export default function Projects() {
           </a>
         </div>
       </div>
+
+      {openProject && (
+        <ProjectDetails
+          key={openProject.id}
+          project={openProject}
+          number={pad(openIndex + 1)}
+          media={media[openProject.id]}
+          onClose={() => setOpenId(null)}
+        />
+      )}
     </section>
   );
 }

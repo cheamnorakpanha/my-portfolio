@@ -26,6 +26,9 @@
   --signal-fg: #0d0d0f;
   --glitch-c: #1fe5ff;
   --glitch-r: #ff2e63;
+  /* Medal accents for project award badges. */
+  --silver: #c7ccd4;
+  --bronze: #c98a52;
 
   --background: #0d0d0f;
   --foreground: #e8e3d5;
@@ -310,6 +313,34 @@ canvas {
   }
 }
 
+/* Project award badge, in the medal's colour. */
+.award-badge {
+  color: var(--signal-fg);
+}
+.award-silver {
+  background: var(--silver);
+}
+.award-bronze {
+  background: var(--bronze);
+}
+
+/* Project details dialog. */
+.project-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.78);
+}
+.project-dialog[open] {
+  animation: dialog-in 0.25s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.project-dialog[open]::backdrop {
+  animation: fade-in 0.25s ease-out both;
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.98);
+  }
+}
+
 /* Hero portrait: chromatic fringe around the cutout, plus a flickering slice. */
 .hero-portrait-fx {
   /* Own GPU layer: the drop-shadow is rendered once, then the layer is only moved. */
@@ -565,7 +596,9 @@ canvas {
     animation-name: fade-in;
   }
   .hero-mask,
-  .intro-wipe {
+  .intro-wipe,
+  .project-dialog[open],
+  .project-dialog[open]::backdrop {
     animation: none;
   }
   .intro-wipe {
@@ -594,5 +627,14 @@ canvas {
   .custom-cursor-enabled input,
   .custom-cursor-enabled textarea {
     cursor: none !important;
+  }
+  /* A modal dialog sits above the custom cursor, so it gets the system cursor back. */
+  .custom-cursor-enabled dialog,
+  .custom-cursor-enabled dialog * {
+    cursor: auto !important;
+  }
+  .custom-cursor-enabled dialog a,
+  .custom-cursor-enabled dialog button {
+    cursor: pointer !important;
   }
 }
