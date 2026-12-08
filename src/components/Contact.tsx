@@ -109,7 +109,12 @@ export default function Contact() {
               <a href={personal.socials.email} className="brut-btn bg-ink text-paper">
                 Send an email <ArrowUpRight className="h-4 w-4" strokeWidth={3} />
               </a>
-              <button type="button" onClick={copyEmail} className="brut-btn bg-card text-ink">
+              <button
+                type="button"
+                onClick={copyEmail}
+                data-cursor-label={copied ? "Copied" : "Copy"}
+                className="brut-btn bg-card text-ink"
+              >
                 {copied ? <Check className="h-4 w-4" strokeWidth={3} /> : <Copy className="h-4 w-4" strokeWidth={3} />}
                 <span ref={copyLabel} aria-live="polite" className="inline-block">
                   {copied ? "Copied!" : "Copy address"}

@@ -10,7 +10,9 @@ import { projects } from "@/animations/projects";
 import { experience } from "@/animations/experience";
 import { coverSkills, scrambleLabels, sectionTones } from "@/animations/transitions";
 import { contact } from "@/animations/contact";
+import { chapterIntros } from "@/animations/chapters";
 import { pointerEffects } from "@/animations/pointer";
+import { hoverPolish } from "@/animations/polish";
 
 /**
  * Sets up every scroll-driven animation on the page. Rendered last in page.tsx so the
@@ -39,7 +41,9 @@ export default function MotionRoot() {
         contact(),
         sectionTones(),
         scrambleLabels(),
+        chapterIntros(),
         pointerEffects(c),
+        hoverPolish(c),
       ];
 
       ScrollTrigger.sort();

@@ -214,6 +214,31 @@ canvas {
     box-shadow: 0 0 0 0 var(--glitch-r), 0 0 0 0 var(--glitch-c);
   }
 
+  /*
+    Button fill: a tint of the button's own text colour sweeps in from the side the
+    pointer entered (--fill-origin, set by src/animations/polish.ts) and back out towards
+    wherever it leaves. Mouse only: html[data-hover-polish] is set by that same module.
+  */
+  html[data-hover-polish] .brut-btn {
+    position: relative;
+    isolation: isolate;
+  }
+  html[data-hover-polish] .brut-btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: currentColor;
+    opacity: 0.18;
+    transform: scaleX(0);
+    transform-origin: var(--fill-origin, left) center;
+    transition: transform 0.35s cubic-bezier(0.7, 0, 0.2, 1);
+    pointer-events: none;
+  }
+  html[data-hover-polish] .brut-btn:hover::before {
+    transform: scaleX(1);
+  }
+
   /* Card whose fringe widens on hover. */
   .brut-lift {
     transition: box-shadow 0.12s ease-out;
@@ -385,6 +410,77 @@ canvas {
 }
 .blink {
   animation: blink 1.2s steps(1) infinite;
+}
+
+/*
+  First-visit loader (src/components/motion/Preloader.tsx). An inline script sets
+  html[data-preloader="run"] before first paint; without it none of this applies, so
+  the page is never hidden when scripts are off.
+*/
+.preloader {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 8800;
+  background: var(--paper);
+  color: var(--ink);
+}
+html[data-preloader="run"] .preloader {
+  display: flex;
+}
+/* The loader stands in for the page-load wipe on a first visit. */
+html[data-preloader] .intro-wipe {
+  display: none;
+}
+/* Hold the hero text reveal until the loader lifts. */
+html[data-preloader="run"] :is(.hero-mask, .hero-line, .hero-in, .hero-pop) {
+  animation-play-state: paused;
+}
+
+/* Anything that needs the page held still (src/lib/lenis.ts). */
+html.scroll-locked {
+  overflow: clip;
+}
+
+/* Giant outlined chapter number behind each section header. */
+.chapter-number {
+  color: transparent;
+  -webkit-text-stroke: 2px rgba(232, 227, 213, 0.13);
+}
+
+/* Full-screen chapter menu (src/components/motion/ChapterMenu.tsx). */
+.chapter-menu::backdrop {
+  background: transparent;
+}
+.chapter-menu-list a {
+  transition: opacity 0.25s ease-out, color 0.15s ease-out;
+}
+.chapter-menu-list a:hover,
+.chapter-menu-list a:focus-visible {
+  color: var(--accent);
+}
+/* Pointing at (or tabbing to) one chapter dims the others. */
+.chapter-menu-list:has(a:focus-visible) a:not(:focus-visible) {
+  opacity: 0.25;
+}
+@media (hover: hover) and (pointer: fine) {
+  .chapter-menu-list:has(a:hover) a:not(:hover) {
+    opacity: 0.25;
+  }
+}
+.chapter-menu-preview {
+  animation: menu-preview 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes menu-preview {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(16px);
+  }
+  to {
+    /* Wider than the box, so the chromatic fringe is not cut off. */
+    clip-path: inset(-1rem);
+    transform: none;
+  }
 }
 
 @keyframes hero-up {
@@ -604,6 +700,16 @@ canvas {
   .intro-wipe {
     display: none;
   }
+  /* The loader becomes a plain fade: no counter, line or skip hint. */
+  .preloader-motion {
+    display: none;
+  }
+  .chapter-menu-preview {
+    animation: none;
+  }
+  .chapter-menu-list a {
+    transition: none;
+  }
   .ticker-track,
   .hero-slice,
   .hero-name,
@@ -619,8 +725,43 @@ canvas {
   }
 }
 
+/*
+  Project covers. While a card is hovered its cover zooms a touch, and a second image
+  (if the project has one) opens over it from the centre. Mouse only, like the button fill.
+*/
+.cover-iris {
+  display: none;
+}
+html[data-hover-polish] .cover-zoom {
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+html[data-hover-polish] .group:hover .cover-zoom {
+  transform: scale(1.04);
+}
+html[data-hover-polish] .cover-iris {
+  display: block;
+  clip-path: circle(0% at 50% 50%);
+  transition: clip-path 0.6s cubic-bezier(0.7, 0, 0.2, 1);
+}
+html[data-hover-polish] .group:hover .cover-iris {
+  clip-path: circle(75% at 50% 50%);
+}
+
+/* Drag rails (src/components/motion/DragRail.tsx): no text selection or image ghosts mid-drag. */
+[data-rail-track] {
+  user-select: none;
+  -webkit-user-select: none;
+}
+[data-rail-track] img {
+  -webkit-user-drag: none;
+}
+
 /* Custom cursor styling for fine pointers */
-@media (pointer: fine) {
+@media (hover: hover) and (pointer: fine) {
+  /* Draggable sets its own grab cursor inline; the custom cursor shows "Drag" instead. */
+  .custom-cursor-enabled [data-rail-track] {
+    cursor: none !important;
+  }
   .custom-cursor-enabled,
   .custom-cursor-enabled a,
   .custom-cursor-enabled button,

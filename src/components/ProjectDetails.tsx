@@ -6,7 +6,8 @@ import { ArrowUpRight, X } from "lucide-react";
 import { GithubIcon } from "./BrandIcons";
 import type { ProjectItem } from "@/data/portfolio";
 import type { ProjectMedia } from "@/lib/project-media";
-import { getLenis } from "@/lib/lenis";
+import { lockScroll, unlockScroll } from "@/lib/lenis";
+import DragRail from "./motion/DragRail";
 
 interface ProjectDetailsProps {
   project: ProjectItem;
@@ -53,10 +54,8 @@ export default function ProjectDetails({ project, number, media, onClose }: Proj
     if (!el) return;
     if (!el.open) el.showModal();
     // The page behind must not scroll while the dialog is open.
-    getLenis()?.stop();
-    return () => {
-      getLenis()?.start();
-    };
+    lockScroll("project-dialog");
+    return () => unlockScroll("project-dialog");
   }, []);
 
   const facts = [
@@ -115,22 +114,24 @@ export default function ProjectDetails({ project, number, media, onClose }: Proj
 
         {gallery.length > 0 && (
           <Section title="Gallery">
-            <ul className="grid gap-4 sm:grid-cols-2">
+            {/* Drag or swipe through the screenshots once there is more than fits. */}
+            <DragRail label={`${project.title} screenshots`}>
               {gallery.map((image) => (
                 <li
                   key={image.src}
-                  className={`relative aspect-[16/10] brut overflow-hidden ${image.contain ? "bg-white" : "bg-ink"}`}
+                  className={`relative aspect-[16/10] w-[min(30rem,80vw)] shrink-0 brut overflow-hidden ${image.contain ? "bg-white" : "bg-ink"}`}
                 >
                   <Image
                     src={image.src}
                     alt={image.alt}
                     fill
-                    sizes="(max-width: 640px) 100vw, 480px"
+                    draggable={false}
+                    sizes="(max-width: 640px) 80vw, 640px"
                     className={image.contain ? "object-contain p-[12%]" : "object-cover"}
                   />
                 </li>
               ))}
-            </ul>
+            </DragRail>
           </Section>
         )}
 

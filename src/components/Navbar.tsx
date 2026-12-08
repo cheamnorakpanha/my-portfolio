@@ -3,14 +3,19 @@
 import React, { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { portfolioData } from "@/data/portfolio";
-import { flowBox, getLenis, scrollToTarget } from "@/lib/lenis";
+import { flowBox, lockScroll, unlockScroll } from "@/lib/lenis";
+import { setChapterMenuOpen, useChapterMenuOpen } from "@/lib/chapter-menu";
+import { navigateTo } from "@/animations/curtain";
 import { motionConfig } from "@/lib/animation-config";
+import { motionLayer } from "@/lib/motion-config";
 
 const navItems = portfolioData.navigation.filter((item) => item.id !== "home");
+const { chapterMenu } = motionLayer.features;
 
 export default function Navbar() {
   const [activeSection, setActiveSection] = useState("home");
-  const [menuOpen, setMenuOpen] = useState(false);
+  const chapterMenuOpen = useChapterMenuOpen();
+  const [mobileOpen, setMobileOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
   const lastY = useRef(0);
 
@@ -46,29 +51,37 @@ export default function Navbar() {
   }, []);
 
   useEffect(() => {
-    document.body.style.overflow = menuOpen ? "hidden" : "";
-    if (menuOpen) getLenis()?.stop();
-    else getLenis()?.start();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
+    if (!mobileOpen) return;
+    lockScroll("mobile-menu");
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMobileOpen(false);
     window.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = "";
-      getLenis()?.start();
+      unlockScroll("mobile-menu");
       window.removeEventListener("keydown", onKey);
     };
-  }, [menuOpen]);
+  }, [mobileOpen]);
 
+  // Nav links cross the page behind the accent curtain (src/animations/curtain.ts).
   const go = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     e.preventDefault();
-    setMenuOpen(false);
-    getLenis()?.start();
-    scrollToTarget(`#${id}`);
+    if (mobileOpen) {
+      // Released here, not in the effect above: the page has to be free to jump right away.
+      unlockScroll("mobile-menu");
+      setMobileOpen(false);
+    }
+    navigateTo(`#${id}`);
+  };
+
+  // The chapter menu grows out of wherever the button was pressed.
+  const openMenu = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    setChapterMenuOpen(true, { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
   };
 
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 bg-paper text-ink border-b-[3px] border-signal transition-transform duration-300 motion-reduce:transition-none ${
-        hidden && !menuOpen ? "-translate-y-full" : ""
+        hidden && !mobileOpen ? "-translate-y-full" : ""
       }`}
     >
       <div className="mx-auto flex h-14 sm:h-16 max-w-7xl items-stretch justify-between pl-4 sm:pl-6 lg:pl-8">
@@ -110,20 +123,35 @@ export default function Navbar() {
             Hire me
             <ArrowUpRight className="h-4 w-4" strokeWidth={3} />
           </a>
-          <button
-            type="button"
-            onClick={() => setMenuOpen((v) => !v)}
-            className="md:hidden flex w-14 items-center justify-center border-l-[3px] border-ink/15 hover:bg-signal hover:text-signal-fg"
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-menu"
-          >
-            {menuOpen ? <X className="h-6 w-6" strokeWidth={3} /> : <Menu className="h-6 w-6" strokeWidth={3} />}
-          </button>
+          {chapterMenu ? (
+            // Opens the full-screen chapter menu (src/components/motion/ChapterMenu.tsx) at every size.
+            <button
+              type="button"
+              onClick={openMenu}
+              className="flex w-14 items-center justify-center border-l-[3px] border-ink/15 hover:bg-signal hover:text-signal-fg focus-visible:outline-offset-[-3px]"
+              aria-label="Open chapter menu"
+              aria-haspopup="dialog"
+              aria-expanded={chapterMenuOpen}
+            >
+              <Menu className="h-6 w-6" strokeWidth={3} />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setMobileOpen((v) => !v)}
+              className="md:hidden flex w-14 items-center justify-center border-l-[3px] border-ink/15 hover:bg-signal hover:text-signal-fg"
+              aria-label={mobileOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-menu"
+            >
+              {mobileOpen ? <X className="h-6 w-6" strokeWidth={3} /> : <Menu className="h-6 w-6" strokeWidth={3} />}
+            </button>
+          )}
         </div>
       </div>
 
-      {menuOpen && (
+      {/* The plain mobile panel, used only when the chapter menu is switched off. */}
+      {mobileOpen && (
         <nav
           id="mobile-menu"
           aria-label="Mobile"

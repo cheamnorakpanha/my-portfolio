@@ -1,11 +1,21 @@
 "use client";
 
 import React, { useEffect, useState, useRef } from "react";
+import { gsap } from "@/lib/gsap";
+import { motionConfig } from "@/lib/animation-config";
+import { motionLayer } from "@/lib/motion-config";
 
+const INTERACTIVE = "a, button, input, textarea, select, [role='button'], [data-cursor='hover']";
+
+/**
+ * Dot + trailing ring that replace the system cursor on mouse devices. The ring grows
+ * over anything clickable. Over an element (or inside one) marked with
+ * data-cursor-label="View" / "Drag" / "Copy", the ring gives way to a labelled disc.
+ */
 export default function CustomCursor() {
   const isFinePointer = React.useSyncExternalStore(
     () => () => {},
-    () => typeof window !== "undefined" && window.matchMedia("(pointer: fine)").matches,
+    () => typeof window !== "undefined" && window.matchMedia(motionConfig.queries.finePointer).matches,
     () => false
   );
   const [isHovered, setIsHovered] = useState(false);
@@ -14,6 +24,7 @@ export default function CustomCursor() {
 
   const dotRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
+  const labelRef = useRef<HTMLDivElement>(null);
 
   const isHoveredRef = useRef(false);
   const isClickingRef = useRef(false);
@@ -27,7 +38,33 @@ export default function CustomCursor() {
     let mouseY = -100;
     let ringX = -100;
     let ringY = -100;
-    let animId: number;
+    let label = "";
+    let labelScale = 0;
+
+    // Check if cursor is over clickable/interactive elements
+    const readTarget = (target: Element | null) => {
+      if (target) {
+        const interactiveEl = target.closest(INTERACTIVE);
+        const interactive = Boolean(interactiveEl);
+        if (interactive !== isHoveredRef.current) {
+          isHoveredRef.current = interactive;
+          setIsHovered(interactive);
+        }
+
+        // A label applies unless something clickable sits between it and the pointer:
+        // a link inside a "Drag" rail should read as a link.
+        let next = "";
+        if (motionLayer.features.cursor) {
+          const labelled = target.closest<HTMLElement>("[data-cursor-label]:not(dialog *)");
+          const shadowed = labelled && interactiveEl && interactiveEl !== labelled && labelled.contains(interactiveEl);
+          if (labelled && !shadowed) next = labelled.dataset.cursorLabel ?? "";
+        }
+        if (next !== label) {
+          label = next;
+          if (next && labelRef.current) labelRef.current.textContent = next;
+        }
+      }
+    };
 
     const onMouseMove = (e: MouseEvent) => {
       mouseX = e.clientX;
@@ -36,21 +73,11 @@ export default function CustomCursor() {
 
       // Fast direct update for the dot
       if (dotRef.current) {
-        const dotScale = isHoveredRef.current ? 0 : 1;
+        const dotScale = isHoveredRef.current || label ? 0 : 1;
         dotRef.current.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) scale(${dotScale})`;
       }
 
-      // Check if cursor is over clickable/interactive elements
-      const target = e.target as HTMLElement | null;
-      if (target) {
-        const interactive = Boolean(
-          target.closest("a, button, input, textarea, select, [role='button'], [data-cursor='hover']")
-        );
-        if (interactive !== isHoveredRef.current) {
-          isHoveredRef.current = interactive;
-          setIsHovered(interactive);
-        }
-      }
+      readTarget(e.target as Element | null);
     };
 
     const onMouseDown = () => {
@@ -58,9 +85,13 @@ export default function CustomCursor() {
       setIsClicking(true);
     };
 
+    let recheck = 0;
     const onMouseUp = () => {
       isClickingRef.current = false;
       setIsClicking(false);
+      // A click can change the label under a still pointer ("Copy" -> "Copied").
+      window.clearTimeout(recheck);
+      recheck = window.setTimeout(() => readTarget(document.elementFromPoint(mouseX, mouseY)), 80);
     };
 
     const onMouseLeave = () => setIsVisible(false);
@@ -72,16 +103,19 @@ export default function CustomCursor() {
     document.addEventListener("mouseleave", onMouseLeave);
     document.addEventListener("mouseenter", onMouseEnter);
 
-    // Butter-smooth, tight follow loop
+    // Butter-smooth, tight follow loop, on the same ticker as every other animation.
     const render = () => {
       // 0.35 ease gives responsive, tight follow without lagging far behind
       const ease = 0.35;
       ringX += (mouseX - ringX) * ease;
       ringY += (mouseY - ringY) * ease;
+      labelScale += ((label ? 1 : 0) - labelScale) * motionLayer.cursor.labelLerp;
 
       if (ringRef.current) {
         let ringScale = 1;
-        if (isClickingRef.current) {
+        if (label) {
+          ringScale = 0;
+        } else if (isClickingRef.current) {
           ringScale = 0.8;
         } else if (isHoveredRef.current) {
           ringScale = 1.5;
@@ -89,15 +123,18 @@ export default function CustomCursor() {
         ringRef.current.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) scale(${ringScale})`;
       }
 
-      if (dotRef.current) {
-        const dotScale = isHoveredRef.current ? 0 : (isClickingRef.current ? 0.7 : 1);
-        dotRef.current.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) scale(${dotScale})`;
+      if (labelRef.current) {
+        const pressed = isClickingRef.current ? 0.9 : 1;
+        labelRef.current.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) scale(${labelScale * pressed})`;
       }
 
-      animId = requestAnimationFrame(render);
+      if (dotRef.current) {
+        const dotScale = isHoveredRef.current || label ? 0 : (isClickingRef.current ? 0.7 : 1);
+        dotRef.current.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) scale(${dotScale})`;
+      }
     };
 
-    animId = requestAnimationFrame(render);
+    gsap.ticker.add(render);
 
     return () => {
       document.body.classList.remove("custom-cursor-enabled");
@@ -106,7 +143,8 @@ export default function CustomCursor() {
       window.removeEventListener("mouseup", onMouseUp);
       document.removeEventListener("mouseleave", onMouseLeave);
       document.removeEventListener("mouseenter", onMouseEnter);
-      cancelAnimationFrame(animId);
+      gsap.ticker.remove(render);
+      window.clearTimeout(recheck);
     };
   }, [isFinePointer]);
 
@@ -139,6 +177,15 @@ export default function CustomCursor() {
         }`}
         style={{
           transform: "translate3d(-100px, -100px, 0)",
+        }}
+      />
+
+      {/* Labelled disc ("View", "Drag", "Copy"); takes over from the ring. */}
+      <div
+        ref={labelRef}
+        className="label fixed top-0 left-0 -ml-9 -mt-9 flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-full bg-signal text-signal-fg will-change-transform"
+        style={{
+          transform: "translate3d(-100px, -100px, 0) scale(0)",
         }}
       />
     </div>
