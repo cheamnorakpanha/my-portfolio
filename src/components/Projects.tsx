@@ -7,6 +7,7 @@ import { ArrowUpRight } from "lucide-react";
 import { GithubIcon } from "./BrandIcons";
 import SectionHeader from "./SectionHeader";
 import SectionTone from "./motion/SectionTone";
+import ImageReveal from "./motion/ImageReveal";
 import ProjectDetails, { AwardBadge } from "./ProjectDetails";
 import { portfolioData, PROJECT_CATEGORIES, type ProjectCategory } from "@/data/portfolio";
 import type { ProjectMedia } from "@/lib/project-media";
@@ -120,6 +121,7 @@ export default function Projects({ media }: { media: Record<string, ProjectMedia
             <AnimatePresence initial={false} mode="popLayout">
               {visible.map((project, idx) => {
                 const cover = media[project.id]?.cover;
+                const alternate = media[project.id]?.gallery[1];
                 return (
                   <motion.li
                     key={project.id}
@@ -144,22 +146,41 @@ export default function Projects({ media }: { media: Record<string, ProjectMedia
                       </div>
 
                       <div className="flex flex-1 flex-col hscroll:grid hscroll:min-h-0 hscroll:grid-cols-2">
-                        <div className="relative aspect-[16/9] border-b-[3px] border-ink overflow-hidden bg-ink hscroll:aspect-auto hscroll:h-full hscroll:border-b-0 hscroll:border-r-[3px]">
+                        {/* Clicking the cover opens the details too (the button below is the keyboard route). */}
+                        <div
+                          data-cursor-label="View"
+                          onClick={() => setOpenId(project.id)}
+                          className="relative aspect-[16/9] border-b-[3px] border-ink overflow-hidden bg-ink hscroll:aspect-auto hscroll:h-full hscroll:border-b-0 hscroll:border-r-[3px]"
+                        >
                           {/* Wider than its frame when pinned, so it can drift slower than the card. */}
                           <div
                             data-project-img
                             className={`absolute inset-0 hscroll:inset-x-[-8%] ${cover?.contain ? "bg-white" : ""}`}
                           >
                             {cover ? (
-                              <Image
-                                src={cover.src}
-                                alt={cover.alt}
-                                fill
-                                // Pinned, the frame is a tall panel, so a wide cover is scaled up to
-                                // fill its height and is drawn far wider than the frame itself.
-                                sizes="(min-width: 1280px) 1920px, (max-width: 768px) 100vw, 720px"
-                                className={cover.contain ? "object-contain p-[14%]" : "object-cover"}
-                              />
+                              // Wipes open on first view; zooms a touch while the card is hovered.
+                              <ImageReveal className="absolute inset-0">
+                                <Image
+                                  src={cover.src}
+                                  alt={cover.alt}
+                                  fill
+                                  // Pinned, the frame is a tall panel, so a wide cover is scaled up to
+                                  // fill its height and is drawn far wider than the frame itself.
+                                  sizes="(min-width: 1280px) 1920px, (max-width: 768px) 100vw, 720px"
+                                  className={`cover-zoom ${cover.contain ? "object-contain p-[14%]" : "object-cover"}`}
+                                />
+                                {/* A second image, if the project has one, irises in on hover. */}
+                                {alternate && (
+                                  <Image
+                                    src={alternate.src}
+                                    alt=""
+                                    aria-hidden="true"
+                                    fill
+                                    sizes="(min-width: 1280px) 1920px, (max-width: 768px) 100vw, 720px"
+                                    className={`cover-iris ${alternate.contain ? "bg-white object-contain p-[14%]" : "object-cover"}`}
+                                  />
+                                )}
+                              </ImageReveal>
                             ) : (
                               <CoverFallback title={project.title} projectType={project.projectType} />
                             )}

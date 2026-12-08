@@ -3,11 +3,39 @@ import { motionConfig } from "./animation-config";
 
 let instance: Lenis | null = null;
 
+/** Who currently needs the page held still: "preloader", "chapter-menu", "project-dialog"... */
+const locks = new Set<string>();
+
+const applyLock = () => {
+  const locked = locks.size > 0;
+  // Covers reduced motion too, where Lenis is not running.
+  document.documentElement.classList.toggle("scroll-locked", locked);
+  if (!instance) return;
+  if (locked) instance.stop();
+  else instance.start();
+};
+
 export const setLenis = (lenis: Lenis | null) => {
   instance = lenis;
+  if (lenis && locks.size > 0) lenis.stop();
 };
 
 export const getLenis = () => instance;
+
+/**
+ * Stop the page scrolling until every caller has unlocked again. Always go through
+ * these instead of calling lenis.stop()/start() directly: with a loader, a menu and a
+ * dialog all able to hold the page, one of them closing must not release the others.
+ */
+export function lockScroll(reason: string) {
+  locks.add(reason);
+  applyLock();
+}
+
+export function unlockScroll(reason: string) {
+  locks.delete(reason);
+  applyLock();
+}
 
 /**
  * Where an element sits in the normal page flow. A section that ScrollTrigger has
@@ -23,6 +51,9 @@ export const flowBox = (el: HTMLElement): HTMLElement =>
  */
 export function scrollToTarget(target: string | number | HTMLElement, options: { immediate?: boolean } = {}) {
   const { navOffset, scrollToDuration } = motionConfig.lenis;
+
+  // The hero is the top of the page; "#home" would otherwise stop one navbar short of it.
+  if (target === "#home") target = 0;
 
   if (typeof target === "number") {
     if (instance) instance.scrollTo(target, { duration: scrollToDuration, immediate: options.immediate });

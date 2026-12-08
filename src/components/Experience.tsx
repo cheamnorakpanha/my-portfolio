@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUpRight } from "lucide-react";
 import SectionHeader from "./SectionHeader";
 import Reveal from "./Reveal";
 import SectionTone from "./motion/SectionTone";
+import DragRail from "./motion/DragRail";
 import { portfolioData } from "@/data/portfolio";
 
 export default function Experience() {
@@ -66,12 +67,17 @@ export default function Experience() {
           </ol>
         </Reveal>
 
-        <div className="mt-12 grid gap-8 lg:grid-cols-12">
-          {/* Education */}
-          <div className="lg:col-span-7 space-y-6">
-            <h3 className="label inline-block bg-ink text-paper px-3 py-2">Education</h3>
+        {/* Education: a row to drag or swipe through (src/components/motion/DragRail.tsx). */}
+        <div className="mt-12">
+          <h3 className="label inline-block bg-ink text-paper px-3 py-2">Education</h3>
+          <DragRail label="Education" className="mt-6">
             {education.map((edu, idx) => (
-              <Reveal key={edu.degree} from="left" delay={idx * 0.05} className="brut brut-shadow bg-card p-5 sm:p-6">
+              <Reveal
+                as="li"
+                key={edu.degree}
+                delay={idx * 0.05}
+                className="w-[min(30rem,82vw)] shrink-0 brut brut-shadow bg-card p-5 sm:p-6"
+              >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <h4 className="display text-2xl sm:text-3xl">{edu.degree}</h4>
                   <span className="label border-2 border-ink px-2 py-1">{edu.duration}</span>
@@ -80,18 +86,21 @@ export default function Experience() {
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{edu.details}</p>
               </Reveal>
             ))}
-          </div>
+          </DragRail>
+        </div>
 
-          {/* Certifications */}
-          <div className="lg:col-span-5 space-y-6">
-            <h3 className="label inline-block bg-ink text-paper px-3 py-2">Certifications</h3>
+        {/* Certifications */}
+        <div className="mt-12">
+          <h3 className="label inline-block bg-ink text-paper px-3 py-2">Certifications</h3>
+          <DragRail label="Certifications" className="mt-6">
             {certifications.map((cert, idx) => (
-              <Reveal key={cert.title} from="right" delay={idx * 0.05}>
+              <Reveal as="li" key={cert.title} delay={idx * 0.05} className="w-[min(24rem,82vw)] shrink-0">
                 <a
                   href={cert.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex items-start justify-between gap-4 brut brut-shadow brut-lift bg-card p-5 hover:bg-ink hover:text-paper"
+                  draggable={false}
+                  className="group flex h-full items-start justify-between gap-4 brut brut-shadow brut-lift bg-card p-5 hover:bg-ink hover:text-paper"
                 >
                   <span>
                     <span className="block font-bold text-lg leading-snug">{cert.title}</span>
@@ -106,7 +115,7 @@ export default function Experience() {
                 </a>
               </Reveal>
             ))}
-          </div>
+          </DragRail>
         </div>
       </div>
     </section>
